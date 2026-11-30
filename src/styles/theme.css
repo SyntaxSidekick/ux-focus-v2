@@ -2,6 +2,8 @@
 
 :root {
   --font-size: 16px;
+  --font-body: "Plus Jakarta Sans", sans-serif;
+  --font-mono: "JetBrains Mono", monospace;
   --background: #f4f3ff;
   --foreground: #12111e;
   --card: #ffffff;
@@ -129,7 +131,7 @@
   html,
   body,
   #root {
-    min-height: 100%;
+    min-block-size: 100%;
     background: transparent;
   }
 
@@ -140,9 +142,9 @@
   }
 
   /**
-  * Default typography styles for HTML elements (h1-h4, p, label, button, input).
-  * These are in @layer base, so Tailwind utility classes (like text-sm, text-lg) automatically override them.
-  */
+   * Default typography styles for HTML elements (h1-h4, p, label, button, input).
+   * These are in @layer base, so Tailwind utility classes (like text-sm, text-lg) automatically override them.
+   */
 
   html {
     font-size: var(--font-size);
@@ -188,5 +190,39 @@
     font-size: var(--text-base);
     font-weight: var(--font-weight-normal);
     line-height: 1.5;
+  }
+}
+
+body {
+  font-family: var(--font-body);
+}
+
+.ux-mono {
+  font-family: var(--font-mono);
+}
+
+.app-drag-region {
+  -webkit-app-region: drag;
+}
+
+.app-no-drag-region {
+  -webkit-app-region: no-drag;
+}
+
+:where(button, input, select, textarea, a, [tabindex]) {
+  &:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto;
+    animation-duration: 0.01ms;
+    animation-iteration-count: 1;
+    transition-duration: 0.01ms;
   }
 }

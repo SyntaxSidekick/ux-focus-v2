@@ -52,7 +52,15 @@ export const notificationAudio = {
     const startAt = ctx.currentTime + 0.02;
     for (let group = 0; group < 6; group += 1) {
       for (let pulse = 0; pulse < 3; pulse += 1) {
-        playTone(ctx, startAt + group + pulse * 0.24, pulse === 1 ? 1046.5 : 783.99, 0.18, 0.22, "square", true);
+        playTone(
+          ctx,
+          startAt + group + pulse * 0.24,
+          pulse === 1 ? 1046.5 : 783.99,
+          0.18,
+          0.22,
+          "square",
+          true,
+        );
       }
     }
     completionAlarmEndsAt = startAt + 5.7;
@@ -68,15 +76,26 @@ export const notificationAudio = {
   playTaskChime(item: { id: string; label: string; sound: ScheduleSound }, atStart: boolean) {
     const ctx = getAudioContext();
     if (!ctx) return;
-    void ctx.resume().then(() => {
-      let hash = 2166136261;
-      for (const char of item.id + item.label) hash = Math.imul(hash ^ char.charCodeAt(0), 16777619) >>> 0;
-      const notes = [0, 2, 4, 7, 9];
-      const base = item.sound === "break" ? 440 : item.sound === "deepwork" ? 523.25 : 587.33;
-      for (let index = 0; index < 4; index++) {
-        const step = notes[(hash >>> (index * 3)) % notes.length] + (atStart ? index : 3 - index);
-        playTone(ctx, ctx.currentTime + 0.02 + index * 0.24, base * 2 ** (step / 12), 0.4, 0.12, item.sound === "break" ? "triangle" : "sine");
-      }
-    }).catch(console.error);
+    void ctx
+      .resume()
+      .then(() => {
+        let hash = 2166136261;
+        for (const char of item.id + item.label)
+          hash = Math.imul(hash ^ char.charCodeAt(0), 16777619) >>> 0;
+        const notes = [0, 2, 4, 7, 9];
+        const base = item.sound === "break" ? 440 : item.sound === "deepwork" ? 523.25 : 587.33;
+        for (let index = 0; index < 4; index++) {
+          const step = notes[(hash >>> (index * 3)) % notes.length] + (atStart ? index : 3 - index);
+          playTone(
+            ctx,
+            ctx.currentTime + 0.02 + index * 0.24,
+            base * 2 ** (step / 12),
+            0.4,
+            0.12,
+            item.sound === "break" ? "triangle" : "sine",
+          );
+        }
+      })
+      .catch(console.error);
   },
 };

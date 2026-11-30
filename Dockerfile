@@ -3,7 +3,10 @@ FROM node:22-alpine AS build
 WORKDIR /app
 
 COPY package*.json ./
-RUN npm ci --ignore-scripts --no-audit --no-fund
+# Optional host CA bundle (see scripts/docker-start.mjs); verification stays enabled.
+RUN --mount=type=secret,id=host_ca \
+    if [ -s /run/secrets/host_ca ]; then export NODE_EXTRA_CA_CERTS=/run/secrets/host_ca; fi; \
+    npm ci --ignore-scripts --no-audit --no-fund
 
 COPY . .
 RUN npm run build

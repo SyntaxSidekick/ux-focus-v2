@@ -12,26 +12,42 @@ interface SettingsNotices {
 
 export function useSettings({ onLoadError, onSaveError }: SettingsNotices) {
   const [settings, setSettingsState] = useState<AppSettings>(() => {
-    try { return settingsRepository.load(); }
-    catch (error) { onLoadError(error); return DEFAULT_SETTINGS; }
+    try {
+      return settingsRepository.load();
+    } catch (error) {
+      onLoadError(error);
+      return DEFAULT_SETTINGS;
+    }
   });
 
-  const update = useCallback((mutation: (previous: AppSettings) => AppSettings) => {
-    setSettingsState(previous => {
-      const next = mutation(previous);
-      try { settingsRepository.save(next); }
-      catch (error) { onSaveError(error); }
-      return next;
-    });
-  }, [onSaveError]);
+  const update = useCallback(
+    (mutation: (previous: AppSettings) => AppSettings) => {
+      setSettingsState(previous => {
+        const next = mutation(previous);
+        try {
+          settingsRepository.save(next);
+        } catch (error) {
+          onSaveError(error);
+        }
+        return next;
+      });
+    },
+    [onSaveError],
+  );
 
-  const setTimeFormat = useCallback((timeFormat: TimeFormat) => {
-    update(previous => ({ ...previous, timeFormat }));
-  }, [update]);
+  const setTimeFormat = useCallback(
+    (timeFormat: TimeFormat) => {
+      update(previous => ({ ...previous, timeFormat }));
+    },
+    [update],
+  );
 
-  const setThemeId = useCallback((themeId: ThemeId) => {
-    update(previous => ({ ...previous, themeId }));
-  }, [update]);
+  const setThemeId = useCallback(
+    (themeId: ThemeId) => {
+      update(previous => ({ ...previous, themeId }));
+    },
+    [update],
+  );
 
   const toggleAutoStart = useCallback(() => {
     update(previous => ({ ...previous, autoStart: !previous.autoStart }));

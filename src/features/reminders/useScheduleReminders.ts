@@ -9,7 +9,12 @@ interface UseScheduleRemindersOptions {
   onReminder(event: ReminderEvent): void;
 }
 
-export function useScheduleReminders({ schedule, now, onRecordTaskReminder, onReminder }: UseScheduleRemindersOptions) {
+export function useScheduleReminders({
+  schedule,
+  now,
+  onRecordTaskReminder,
+  onReminder,
+}: UseScheduleRemindersOptions) {
   useEffect(() => {
     const due = getDueScheduleReminder(schedule, now);
     if (!due) return;

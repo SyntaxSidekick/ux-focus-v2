@@ -19,13 +19,15 @@ export function showAppNotice(message: string, error = true) {
   if (notices.some(notice => notice.message === message)) return;
   const notice = { message, error };
   notices = [...notices, notice];
-  queueMicrotask(() => listeners.forEach(listener => listener()));
+  queueMicrotask(() => {
+    for (const listener of listeners) listener();
+  });
   setTimeout(() => dismissAppNotice(notice), error ? 8000 : 4000);
 }
 
 export function dismissAppNotice(notice: AppNotice) {
   notices = notices.filter(item => item !== notice);
-  listeners.forEach(listener => listener());
+  for (const listener of listeners) listener();
 }
 
 export function useAppNotices() {

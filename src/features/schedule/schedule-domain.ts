@@ -5,15 +5,23 @@ export function isScheduleSound(value: unknown): value is ScheduleItem["sound"] 
   return value === "deepwork" || value === "break" || value === "default";
 }
 
-const normalizeDetails = (value: unknown) => typeof value === "string" ? value.trim() || undefined : undefined;
+const normalizeDetails = (value: unknown) =>
+  typeof value === "string" ? value.trim() || undefined : undefined;
 
 export function normalizeScheduleItem(item: unknown, fallbackId: string): ScheduleItem | null {
   if (!item || typeof item !== "object") return null;
   const raw = item as Record<string, unknown>;
   const { details: _rawDetails, ...rawWithoutDetails } = raw;
-  const label = typeof raw.label === "string" ? raw.label : typeof raw.title === "string" ? raw.title : "";
-  const start = typeof raw.start === "string" ? raw.start : typeof raw.startTime === "string" ? raw.startTime : "";
-  const end = typeof raw.end === "string" ? raw.end : typeof raw.endTime === "string" ? raw.endTime : "";
+  const label =
+    typeof raw.label === "string" ? raw.label : typeof raw.title === "string" ? raw.title : "";
+  const start =
+    typeof raw.start === "string"
+      ? raw.start
+      : typeof raw.startTime === "string"
+        ? raw.startTime
+        : "";
+  const end =
+    typeof raw.end === "string" ? raw.end : typeof raw.endTime === "string" ? raw.endTime : "";
   const details = normalizeDetails(raw.details);
   if (!label || !isValidTime(start) || !isValidTime(end)) return null;
 
@@ -30,8 +38,12 @@ export function normalizeScheduleItem(item: unknown, fallbackId: string): Schedu
     sound: isScheduleSound(raw.sound) ? raw.sound : "default",
     completed: typeof raw.completed === "boolean" ? raw.completed : undefined,
     reminderEnabled: typeof raw.reminderEnabled === "boolean" ? raw.reminderEnabled : undefined,
-    startReminderLastTriggeredDate: typeof raw.startReminderLastTriggeredDate === "string" ? raw.startReminderLastTriggeredDate : undefined,
-    reminderLastTriggeredDate: typeof raw.reminderLastTriggeredDate === "string" ? raw.reminderLastTriggeredDate : undefined,
+    startReminderLastTriggeredDate:
+      typeof raw.startReminderLastTriggeredDate === "string"
+        ? raw.startReminderLastTriggeredDate
+        : undefined,
+    reminderLastTriggeredDate:
+      typeof raw.reminderLastTriggeredDate === "string" ? raw.reminderLastTriggeredDate : undefined,
   };
 }
 
@@ -62,7 +74,11 @@ export function getCompletedCount(schedule: ScheduleItem[]): number {
   return schedule.filter(i => i.completed).length;
 }
 
-export function addScheduleTask(schedule: ScheduleItem[], draft: NewTask, id: string): ScheduleItem[] {
+export function addScheduleTask(
+  schedule: ScheduleItem[],
+  draft: NewTask,
+  id: string,
+): ScheduleItem[] {
   const { details: _draftDetails, ...draftWithoutDetails } = draft;
   const details = normalizeDetails(draft.details);
   const item: ScheduleItem = {
@@ -81,13 +97,34 @@ export function removeScheduleTask(schedule: ScheduleItem[], id: string): Schedu
 }
 
 export function toggleScheduleTaskComplete(schedule: ScheduleItem[], id: string): ScheduleItem[] {
-  return schedule.map(item => item.id === id ? { ...item, completed: !item.completed } : item);
+  return schedule.map(item => (item.id === id ? { ...item, completed: !item.completed } : item));
 }
 
 export function toggleScheduleTaskReminder(schedule: ScheduleItem[], id: string): ScheduleItem[] {
-  return schedule.map(item => item.id === id ? { ...item, reminderEnabled: item.reminderEnabled === false, reminderLastTriggeredDate: undefined, startReminderLastTriggeredDate: undefined } : item);
+  return schedule.map(item =>
+    item.id === id
+      ? {
+          ...item,
+          reminderEnabled: item.reminderEnabled === false,
+          reminderLastTriggeredDate: undefined,
+          startReminderLastTriggeredDate: undefined,
+        }
+      : item,
+  );
 }
 
-export function recordScheduleTaskReminder(schedule: ScheduleItem[], id: string, atStart: boolean, date: string): ScheduleItem[] {
-  return schedule.map(item => item.id === id ? { ...item, [atStart ? "startReminderLastTriggeredDate" : "reminderLastTriggeredDate"]: date } : item);
+export function recordScheduleTaskReminder(
+  schedule: ScheduleItem[],
+  id: string,
+  atStart: boolean,
+  date: string,
+): ScheduleItem[] {
+  return schedule.map(item =>
+    item.id === id
+      ? {
+          ...item,
+          [atStart ? "startReminderLastTriggeredDate" : "reminderLastTriggeredDate"]: date,
+        }
+      : item,
+  );
 }

@@ -1,12 +1,11 @@
 const { app, BrowserWindow, ipcMain, screen } = require("electron");
-const { spawn } = require("child_process");
-const path = require("path");
+const path = require("node:path");
 const { createStorage } = require("./storage.cjs");
 const { loadWindowState, saveWindowState } = require("./window-state.cjs");
+const { preventWindowNavigation } = require("./navigation-policy.cjs");
 
 const isDev = !app.isPackaged;
 const projectDir = path.join(__dirname, "..");
-let isShuttingDownDocker = false;
 let reminderWindow = null;
 const restoredBounds = new WeakMap();
 
@@ -14,7 +13,10 @@ process.env.UX_FOCUS_USER_DATA_DIR ||= path.join(projectDir, ".cache", "electron
 if (process.env.UX_FOCUS_USER_DATA_DIR) {
   app.setPath("userData", process.env.UX_FOCUS_USER_DATA_DIR);
   app.setPath("sessionData", path.join(process.env.UX_FOCUS_USER_DATA_DIR, "session"));
-  app.commandLine.appendSwitch("disk-cache-dir", path.join(process.env.UX_FOCUS_USER_DATA_DIR, "cache"));
+  app.commandLine.appendSwitch(
+    "disk-cache-dir",
+    path.join(process.env.UX_FOCUS_USER_DATA_DIR, "cache"),
+  );
   app.commandLine.appendSwitch("disable-gpu-shader-disk-cache");
 }
 
@@ -50,11 +52,13 @@ function createWindow() {
       preload: path.join(__dirname, "preload.cjs"),
       contextIsolation: true,
       nodeIntegration: false,
+      sandbox: true,
       backgroundThrottling: false,
       autoplayPolicy: "no-user-gesture-required",
     },
   });
 
+  preventWindowNavigation(win.webContents);
   win.setVisibleOnAllWorkspaces(true, { visibleOnFullScreen: true });
   win.setMenuBarVisibility(false);
 
@@ -64,8 +68,11 @@ function createWindow() {
   const persistState = () => {
     clearTimeout(saveTimer);
     if (!lastState) return;
-    try { saveWindowState(stateFile, lastState); }
-    catch (error) { console.error("Unable to save window layout:", error.message); }
+    try {
+      saveWindowState(stateFile, lastState);
+    } catch (error) {
+      console.error("Unable to save window layout:", error.message);
+    }
   };
   const captureState = () => {
     // A minimized window can report off-screen coordinates on Windows.
@@ -99,21 +106,39 @@ function createWindow() {
 }
 
 async function showReminder(sender, reminder) {
-  const { reminderHtml, sizeReminderWindow } = require('./reminder-popup.cjs');
+  const { focusReminderButton, reminderHtml, sizeReminderWindow } = require("./reminder-popup.cjs");
   const owner = BrowserWindow.fromWebContents(sender);
-  const display = owner && !owner.isDestroyed() ? screen.getDisplayMatching(owner.getBounds()) : screen.getPrimaryDisplay();
+  const display =
+    owner && !owner.isDestroyed()
+      ? screen.getDisplayMatching(owner.getBounds())
+      : screen.getPrimaryDisplay();
   const { workArea } = display;
   if (reminderWindow && !reminderWindow.isDestroyed()) reminderWindow.close();
-  const win = new BrowserWindow({ width: Math.min(420, workArea.width), height: 100, frame: false, parent: owner || undefined, alwaysOnTop: true, resizable: false, show: false, title: 'UX Focus reminder', backgroundColor: '#111120', webPreferences: { contextIsolation: true, nodeIntegration: false } });
+  const win = new BrowserWindow({
+    width: Math.min(420, workArea.width),
+    height: 100,
+    frame: false,
+    parent: owner || undefined,
+    alwaysOnTop: true,
+    resizable: false,
+    show: false,
+    title: "UX Focus reminder",
+    backgroundColor: "#111120",
+    webPreferences: { contextIsolation: true, nodeIntegration: false, sandbox: true },
+  });
+  preventWindowNavigation(win.webContents);
   reminderWindow = win;
   win.setMenu(null);
-  win.on('closed', () => { if (reminderWindow === win) reminderWindow = null; });
-  await win.loadURL('data:text/html;charset=UTF-8,' + encodeURIComponent(reminderHtml(reminder)));
+  win.on("closed", () => {
+    if (reminderWindow === win) reminderWindow = null;
+  });
+  await win.loadURL(`data:text/html;charset=UTF-8,${encodeURIComponent(reminderHtml(reminder))}`);
   if (win.isDestroyed()) return;
   await sizeReminderWindow(win, workArea);
   if (win.isDestroyed()) return;
   win.show();
   win.focus();
+  await focusReminderButton(win);
 }
 
 function closeWidget(sender) {
@@ -189,4 +214,3 @@ app.on("window-all-closed", () => {
 app.on("activate", () => {
   if (BrowserWindow.getAllWindows().length === 0) createWindow();
 });
-

@@ -32,14 +32,42 @@ test("four minutes before still warns; after start does not trigger", () => {
 });
 
 test("duplicate prevention fields are respected per day", () => {
-  assert.equal(getDueScheduleReminder([{ ...baseItem, reminderLastTriggeredDate: "2026-09-12" }], at(8, 55)), null);
-  assert.equal(getDueScheduleReminder([{ ...baseItem, startReminderLastTriggeredDate: "2026-09-12" }], at(9, 0)), null);
-  assert.equal(getDueScheduleReminder([{ ...baseItem, reminderLastTriggeredDate: "2026-09-11", startReminderLastTriggeredDate: "2026-09-11" }], at(8, 55))?.kind, "task-warning");
+  assert.equal(
+    getDueScheduleReminder([{ ...baseItem, reminderLastTriggeredDate: "2026-09-12" }], at(8, 55)),
+    null,
+  );
+  assert.equal(
+    getDueScheduleReminder(
+      [{ ...baseItem, startReminderLastTriggeredDate: "2026-09-12" }],
+      at(9, 0),
+    ),
+    null,
+  );
+  assert.equal(
+    getDueScheduleReminder(
+      [
+        {
+          ...baseItem,
+          reminderLastTriggeredDate: "2026-09-11",
+          startReminderLastTriggeredDate: "2026-09-11",
+        },
+      ],
+      at(8, 55),
+    )?.kind,
+    "task-warning",
+  );
 });
 
 test("date rollover allows reminders to trigger again", () => {
-  const item = { ...baseItem, reminderLastTriggeredDate: "2026-09-12", startReminderLastTriggeredDate: "2026-09-12" };
-  assert.equal(getDueScheduleReminder([item], new Date(2026, 8, 13, 8, 55, 0))?.kind, "task-warning");
+  const item = {
+    ...baseItem,
+    reminderLastTriggeredDate: "2026-09-12",
+    startReminderLastTriggeredDate: "2026-09-12",
+  };
+  assert.equal(
+    getDueScheduleReminder([item], new Date(2026, 8, 13, 8, 55, 0))?.kind,
+    "task-warning",
+  );
   assert.equal(getDueScheduleReminder([item], new Date(2026, 8, 13, 9, 0, 0))?.kind, "task-start");
 });
 

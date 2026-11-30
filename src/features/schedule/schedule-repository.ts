@@ -7,10 +7,14 @@ import { normalizeSchedule } from "./schedule-domain.ts";
 export function normalizeLoadedSchedule(value: unknown): ScheduleItem[] | null {
   const source = Array.isArray(value)
     ? value
-    : (value && typeof value === "object" && Array.isArray((value as { schedule?: unknown }).schedule)
+    : value &&
+        typeof value === "object" &&
+        Array.isArray((value as { schedule?: unknown }).schedule)
       ? (value as { schedule: unknown[] }).schedule
-      : null);
-  const fallbackIds = Array.isArray(source) ? source.map((_, index) => `${Date.now()}-${index}`) : [];
+      : null;
+  const fallbackIds = Array.isArray(source)
+    ? source.map((_, index) => `${Date.now()}-${index}`)
+    : [];
   return normalizeSchedule(source, fallbackIds);
 }
 
@@ -34,7 +38,10 @@ export function createScheduleRepository(storage = savedStorage) {
       storage.write(STORAGE_KEY, JSON.stringify(schedule));
     },
     saveReplacement(schedule: ScheduleItem[]) {
-      storage.assertWritable(STORAGE_KEY, "Existing saved data could not be read. Export your schedule before repairing the saved file.");
+      storage.assertWritable(
+        STORAGE_KEY,
+        "Existing saved data could not be read. Export your schedule before repairing the saved file.",
+      );
       storage.write(STORAGE_KEY, JSON.stringify(schedule));
     },
   };

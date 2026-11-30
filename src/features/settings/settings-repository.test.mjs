@@ -18,7 +18,14 @@ function setup(value = null) {
     },
   };
   const storage = createStorageAdapter(() => ({ localStorage: backend }));
-  return { repository: createSettingsRepository(storage), writes, backend, fail: error => { failure = error; } };
+  return {
+    repository: createSettingsRepository(storage),
+    writes,
+    backend,
+    fail: error => {
+      failure = error;
+    },
+  };
 }
 
 test("loads valid settings exactly and does not write on load", () => {
@@ -34,7 +41,9 @@ test("missing and empty values return defaults", () => {
 });
 
 test("partially missing or unknown values normalize to defaults", () => {
-  const { repository } = setup(JSON.stringify({ timeFormat: "wat", themeId: "unknown", autoStart: "yes" }));
+  const { repository } = setup(
+    JSON.stringify({ timeFormat: "wat", themeId: "unknown", autoStart: "yes" }),
+  );
   assert.deepEqual(repository.load(), DEFAULT_SETTINGS);
   const partial = setup(JSON.stringify({ timeFormat: "12h" })).repository.load();
   assert.equal(partial.timeFormat, "12h");
@@ -43,7 +52,7 @@ test("partially missing or unknown values normalize to defaults", () => {
 });
 
 test("malformed JSON and read failures mark key unreadable and block overwrite", () => {
-  for (const value of ["{broken"] ) {
+  for (const value of ["{broken"]) {
     const { repository, writes } = setup(value);
     assert.throws(() => repository.load());
     assert.throws(() => repository.save(DEFAULT_SETTINGS), /refusing to overwrite/i);
@@ -51,8 +60,13 @@ test("malformed JSON and read failures mark key unreadable and block overwrite",
   }
   const { repository, backend, writes } = setup(JSON.stringify(DEFAULT_SETTINGS));
   const error = Error("Unreadable disk");
-  backend.getItem = () => { throw error; };
-  assert.throws(() => repository.load(), actual => actual === error);
+  backend.getItem = () => {
+    throw error;
+  };
+  assert.throws(
+    () => repository.load(),
+    actual => actual === error,
+  );
   assert.throws(() => repository.save(DEFAULT_SETTINGS), /refusing to overwrite/i);
   assert.deepEqual(writes, []);
 });
@@ -67,6 +81,8 @@ test("saves settings with the existing storage key", () => {
 });
 
 test("theme registry preserves all expected IDs", () => {
-  assert.deepEqual(THEME_PALETTES.map(theme => theme.id), ["midnight", "slate", "forest", "daylight"]);
-}
-);
+  assert.deepEqual(
+    THEME_PALETTES.map(theme => theme.id),
+    ["midnight", "slate", "forest", "daylight"],
+  );
+});

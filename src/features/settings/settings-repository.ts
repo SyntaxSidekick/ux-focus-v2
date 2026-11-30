@@ -10,11 +10,12 @@ function isTimeFormat(value: unknown): value is TimeFormat {
 }
 
 function normalizeSettings(value: unknown): AppSettings {
-  const parsed = (value && typeof value === "object") ? value as Record<string, unknown> : {};
+  const parsed = value && typeof value === "object" ? (value as Record<string, unknown>) : {};
   return {
     timeFormat: isTimeFormat(parsed.timeFormat) ? parsed.timeFormat : DEFAULT_SETTINGS.timeFormat,
     themeId: isThemeId(parsed.themeId) ? parsed.themeId : DEFAULT_SETTINGS.themeId,
-    autoStart: typeof parsed.autoStart === "boolean" ? parsed.autoStart : DEFAULT_SETTINGS.autoStart,
+    autoStart:
+      typeof parsed.autoStart === "boolean" ? parsed.autoStart : DEFAULT_SETTINGS.autoStart,
   };
 }
 

@@ -13,11 +13,12 @@ export async function ensureDocker({
   now = Date.now,
   timeoutMs = 180000,
 } = {}) {
-  const ready = () => run("docker", ["info"], {
-    stdio: "ignore",
-    windowsHide: true,
-    timeout: 5000,
-  }).status === 0;
+  const ready = () =>
+    run("docker", ["info"], {
+      stdio: "ignore",
+      windowsHide: true,
+      timeout: 5000,
+    }).status === 0;
 
   if (ready()) return;
   if (platform !== "win32") {
@@ -27,11 +28,14 @@ export async function ensureDocker({
   const candidates = [
     env.ProgramW6432 && path.join(env.ProgramW6432, "Docker", "Docker", "Docker Desktop.exe"),
     path.join(env.ProgramFiles || "C:\\Program Files", "Docker", "Docker", "Docker Desktop.exe"),
-    env.LOCALAPPDATA && path.join(env.LOCALAPPDATA, "Programs", "DockerDesktop", "Docker Desktop.exe"),
+    env.LOCALAPPDATA &&
+      path.join(env.LOCALAPPDATA, "Programs", "DockerDesktop", "Docker Desktop.exe"),
   ].filter(Boolean);
   const executable = candidates.find(exists);
   if (!executable) {
-    throw new Error("Docker Desktop was not found. Install Docker Desktop or start your Docker engine manually.");
+    throw new Error(
+      "Docker Desktop was not found. Install Docker Desktop or start your Docker engine manually.",
+    );
   }
 
   console.log("Starting Docker Desktop and waiting for the Docker engine...");
@@ -53,5 +57,7 @@ export async function ensureDocker({
     if (ready()) return;
     await sleep(2000);
   }
-  throw new Error("Timed out waiting for Docker Desktop. Check Docker Desktop for startup errors and try again.");
+  throw new Error(
+    "Timed out waiting for Docker Desktop. Check Docker Desktop for startup errors and try again.",
+  );
 }

@@ -36,15 +36,23 @@ export function TimerFace({ progress, timeDisplay, isRunning, totalSeconds }: Ti
   const pct = Math.round(progress * 100);
 
   return (
-    <div className="relative flex items-center justify-center" style={{ width: SIZE, height: SIZE }}>
+    <div
+      className="relative flex items-center justify-center"
+      style={{ width: SIZE, height: SIZE }}
+    >
       <svg
-        width={SIZE} height={SIZE} viewBox={`0 0 ${SIZE} ${SIZE}`}
+        width={SIZE}
+        height={SIZE}
+        viewBox={`0 0 ${SIZE} ${SIZE}`}
         className="absolute inset-0 -rotate-90"
+        aria-hidden="true"
       >
         {/* Outer glow ring when running */}
         {isRunning && (
           <circle
-            cx={CX} cy={CX} r={R_OUTER}
+            cx={CX}
+            cy={CX}
+            r={R_OUTER}
             fill="none"
             stroke="var(--primary)"
             strokeWidth={STROKE + 6}
@@ -55,10 +63,19 @@ export function TimerFace({ progress, timeDisplay, isRunning, totalSeconds }: Ti
           />
         )}
         {/* Track */}
-        <circle cx={CX} cy={CX} r={R_OUTER} fill="none" stroke="rgba(255,255,255,0.05)" strokeWidth={STROKE} />
+        <circle
+          cx={CX}
+          cy={CX}
+          r={R_OUTER}
+          fill="none"
+          stroke="rgba(255,255,255,0.05)"
+          strokeWidth={STROKE}
+        />
         {/* Progress arc */}
         <circle
-          cx={CX} cy={CX} r={R_OUTER}
+          cx={CX}
+          cy={CX}
+          r={R_OUTER}
           fill="none"
           stroke="url(#pomoGrad)"
           strokeWidth={STROKE}
@@ -70,7 +87,14 @@ export function TimerFace({ progress, timeDisplay, isRunning, totalSeconds }: Ti
         {/* Inner filled circle (face bg) */}
         <circle cx={CX} cy={CX} r={R_INNER} fill="rgba(255,255,255,0.03)" />
         {/* Inner border */}
-        <circle cx={CX} cy={CX} r={R_INNER} fill="none" stroke="rgba(255,255,255,0.06)" strokeWidth="1" />
+        <circle
+          cx={CX}
+          cy={CX}
+          r={R_INNER}
+          fill="none"
+          stroke="rgba(255,255,255,0.06)"
+          strokeWidth="1"
+        />
 
         {/* Gradient def */}
         <defs>
@@ -82,11 +106,20 @@ export function TimerFace({ progress, timeDisplay, isRunning, totalSeconds }: Ti
       </svg>
 
       {/* Tick marks (not rotated — drawn in normal space) */}
-      <svg width={SIZE} height={SIZE} viewBox={`0 0 ${SIZE} ${SIZE}`} className="absolute inset-0">
-        {ticks.map((t, i) => (
+      <svg
+        width={SIZE}
+        height={SIZE}
+        viewBox={`0 0 ${SIZE} ${SIZE}`}
+        className="absolute inset-0"
+        aria-hidden="true"
+      >
+        {ticks.map(t => (
           <line
-            key={i}
-            x1={t.x1} y1={t.y1} x2={t.x2} y2={t.y2}
+            key={`${t.x1}-${t.y1}`}
+            x1={t.x1}
+            y1={t.y1}
+            x2={t.x2}
+            y2={t.y2}
             stroke={t.major ? "rgba(255,255,255,0.2)" : "rgba(255,255,255,0.08)"}
             strokeWidth={t.major ? 1.5 : 1}
             strokeLinecap="round"
@@ -96,10 +129,7 @@ export function TimerFace({ progress, timeDisplay, isRunning, totalSeconds }: Ti
 
       {/* Center content */}
       <div className="relative z-10 flex flex-col items-center select-none">
-        <span
-          className="text-[30px] font-semibold tracking-widest leading-none text-foreground"
-          style={{ fontFamily: "'JetBrains Mono', monospace" }}
-        >
+        <span className="ux-mono text-[30px] font-semibold tracking-widest leading-none text-foreground">
           {timeDisplay}
         </span>
         <span className="text-[9px] uppercase tracking-[0.25em] text-muted-foreground mt-1.5">

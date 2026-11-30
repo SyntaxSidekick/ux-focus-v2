@@ -10,6 +10,7 @@ export function TimerControls({ isRunning, onToggle, onReset }: TimerControlsPro
   return (
     <div className="flex items-center gap-2.5">
       <button
+        type="button"
         onClick={onToggle}
         className="flex items-center gap-2 px-6 py-2.5 bg-primary text-primary-foreground text-xs font-semibold rounded-xl hover:opacity-90 active:scale-95 transition-all shadow-lg shadow-primary/25"
       >
@@ -17,6 +18,8 @@ export function TimerControls({ isRunning, onToggle, onReset }: TimerControlsPro
         {isRunning ? "Pause" : "Start"}
       </button>
       <button
+        type="button"
+        aria-label="Reset timer"
         onClick={onReset}
         className="p-2.5 rounded-xl border border-border text-muted-foreground hover:text-foreground hover:bg-secondary transition-colors"
         title="Reset"

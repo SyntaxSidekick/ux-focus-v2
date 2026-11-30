@@ -24,22 +24,34 @@ export function useWellnessReminders({ currentSession, onReminder }: UseWellness
   const elapsedMs = useRef(0);
   const rotations = useRef<Record<string, number>>({});
 
-  const handleTimerTick = useCallback(({ deltaMs, remainingSeconds }: TimerTick) => {
-    const reminder = advanceReminders(elapsedMs.current, deltaMs, remainingSeconds);
-    elapsedMs.current = reminder.elapsedMs;
-    if (!reminder.due.length) return;
-    const content = getReminderContent(reminder.due, rotations.current);
-    if (!content) return;
-    onReminder(content);
-  }, [onReminder]);
+  const handleTimerTick = useCallback(
+    ({ deltaMs, remainingSeconds }: TimerTick) => {
+      const reminder = advanceReminders(elapsedMs.current, deltaMs, remainingSeconds);
+      elapsedMs.current = reminder.elapsedMs;
+      if (!reminder.due.length) return;
+      const content = getReminderContent(reminder.due, rotations.current);
+      if (!content) return;
+      onReminder(content);
+    },
+    [onReminder],
+  );
 
   const reset = useCallback(() => {
     elapsedMs.current = 0;
   }, []);
 
+  // These fields intentionally reset reminder cadence when the current task changes.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: schedule changes trigger this reset.
   useEffect(() => {
     reset();
-  }, [reset, currentSession?.id, currentSession?.startTime, currentSession?.endTime, currentSession?.start, currentSession?.end]);
+  }, [
+    reset,
+    currentSession?.id,
+    currentSession?.startTime,
+    currentSession?.endTime,
+    currentSession?.start,
+    currentSession?.end,
+  ]);
 
   return { handleTimerTick, reset };
 }

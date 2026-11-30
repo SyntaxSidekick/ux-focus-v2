@@ -3,7 +3,8 @@ const path = require("node:path");
 
 function createStorage(directory) {
   function fileFor(key) {
-    if (!["uxfocus-schedule-v2", "uxfocus-settings-v1"].includes(key)) throw new Error("Unknown storage key");
+    if (!["uxfocus-schedule-v2", "uxfocus-settings-v1"].includes(key))
+      throw new Error("Unknown storage key");
     return path.join(directory, `${key}.json`);
   }
   return {

@@ -107,11 +107,18 @@ npm run desktop:dev
 ### Build and test
 
 ```bash
+npm run typecheck
+npm run lint
+npm run format:check
 npm test
 npm run build
+npm run validate
 npm run docker:build
 npm run docker:up
 ```
+
+Use `npm run lint:fix` or `npm run format` to apply the configured safe lint or
+format changes.
 
 ## Project Structure
 

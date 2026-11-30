@@ -15,14 +15,22 @@ interface UseImportExportOptions extends ImportExportNotices {
   getErrorDetail(error: unknown): string;
 }
 
-export function useImportExport({ schedule, replaceSchedule, onSuccess, onError, getErrorDetail }: UseImportExportOptions) {
+export function useImportExport({
+  schedule,
+  replaceSchedule,
+  onSuccess,
+  onError,
+  getErrorDetail,
+}: UseImportExportOptions) {
   const importInput = useRef<HTMLInputElement>(null);
 
   const exportSchedule = useCallback(() => {
     try {
       exportScheduleFile(schedule);
     } catch (error) {
-      onError(`Export failed: ${getErrorDetail(error)} Try exporting again before closing UXFocus.`);
+      onError(
+        `Export failed: ${getErrorDetail(error)} Try exporting again before closing UXFocus.`,
+      );
     }
   }, [schedule, onError, getErrorDetail]);
 
@@ -30,20 +38,25 @@ export function useImportExport({ schedule, replaceSchedule, onSuccess, onError,
     importInput.current?.click();
   }, []);
 
-  const onImportChange = useCallback(async (event: ChangeEvent<HTMLInputElement>) => {
-    const file = event.currentTarget.files?.[0];
-    event.currentTarget.value = "";
-    if (!file) return;
+  const onImportChange = useCallback(
+    async (event: ChangeEvent<HTMLInputElement>) => {
+      const file = event.currentTarget.files?.[0];
+      event.currentTarget.value = "";
+      if (!file) return;
 
-    try {
-      const imported = normalizeLoadedSchedule(parseScheduleImport(await file.text()));
-      if (!imported) throw new Error("The schedule contains invalid tasks.");
-      replaceSchedule(imported);
-      onSuccess(`Imported and saved ${imported.length} tasks from ${file.name}.`);
-    } catch (error) {
-      onError(`Could not import ${file.name}: ${getErrorDetail(error)} Check the file and try again. Your current schedule has not been replaced.`);
-    }
-  }, [replaceSchedule, onSuccess, onError, getErrorDetail]);
+      try {
+        const imported = normalizeLoadedSchedule(parseScheduleImport(await file.text()));
+        if (!imported) throw new Error("The schedule contains invalid tasks.");
+        replaceSchedule(imported);
+        onSuccess(`Imported and saved ${imported.length} tasks from ${file.name}.`);
+      } catch (error) {
+        onError(
+          `Could not import ${file.name}: ${getErrorDetail(error)} Check the file and try again. Your current schedule has not been replaced.`,
+        );
+      }
+    },
+    [replaceSchedule, onSuccess, onError, getErrorDetail],
+  );
 
   return {
     importInput,

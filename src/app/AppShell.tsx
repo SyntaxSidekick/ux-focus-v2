@@ -2,7 +2,10 @@ import { useRef, useState } from "react";
 import { formatClock } from "../lib/time/format.ts";
 import { useClock } from "../hooks/useClock.ts";
 import { useSchedule } from "../features/schedule/useSchedule.ts";
-import { SchedulePanel, type SchedulePanelHandle } from "../features/schedule/components/SchedulePanel.tsx";
+import {
+  SchedulePanel,
+  type SchedulePanelHandle,
+} from "../features/schedule/components/SchedulePanel.tsx";
 import { CurrentScheduleBlock } from "../features/schedule/components/CurrentScheduleBlock.tsx";
 import { TimerPanel } from "../features/timer/components/TimerPanel.tsx";
 import { useTimer } from "../features/timer/useTimer.ts";
@@ -18,7 +21,12 @@ import { ImportExportSettingsButtons } from "../features/import-export/component
 import { AppNoticeList } from "../components/shared/AppNoticeList.tsx";
 import { TitleBar } from "../components/shared/TitleBar.tsx";
 import { ClockDisplay } from "../components/shared/ClockDisplay.tsx";
-import { dismissAppNotice, getErrorDetail, showAppNotice, useAppNotices } from "./hooks/useAppNotices.ts";
+import {
+  dismissAppNotice,
+  getErrorDetail,
+  showAppNotice,
+  useAppNotices,
+} from "./hooks/useAppNotices.ts";
 import { useReminderDelivery } from "./hooks/useReminderDelivery.ts";
 import { notificationAudio } from "../lib/audio/notifications-audio.ts";
 import { desktop } from "../lib/platform/desktop.ts";
@@ -32,29 +40,57 @@ export function AppShell() {
   const { notice: reminderNotice, showReminderNotice, dismissReminderNotice } = useReminderNotice();
 
   const { settings, activeTheme, setTimeFormat, setThemeId, toggleAutoStart } = useSettings({
-    onLoadError: error => showAppNotice(`Settings could not be loaded: ${getErrorDetail(error)} Defaults are shown. Your saved settings have been preserved.`),
+    onLoadError: error =>
+      showAppNotice(
+        `Settings could not be loaded: ${getErrorDetail(error)} Defaults are shown. Your saved settings have been preserved.`,
+      ),
     onSaveError: error => {
       console.error("Unable to save UX Focus data", error);
-      showAppNotice(`Changes could not be saved: ${getErrorDetail(error)} Export your schedule before closing UXFocus. Check disk space and folder access, then retry.`);
+      showAppNotice(
+        `Changes could not be saved: ${getErrorDetail(error)} Export your schedule before closing UXFocus. Check disk space and folder access, then retry.`,
+      );
     },
   });
 
-  const { schedule, currentBlock, dayProgress, completedCount, addTask, removeTask, toggleTaskComplete,
-    toggleTaskReminder, recordTaskReminder, resetSchedule, replaceSchedule } = useSchedule({
+  const {
+    schedule,
+    currentBlock,
+    dayProgress,
+    completedCount,
+    addTask,
+    removeTask,
+    toggleTaskComplete,
+    toggleTaskReminder,
+    recordTaskReminder,
+    resetSchedule,
+    replaceSchedule,
+  } = useSchedule({
     onLoadError: error => {
       console.error("Unable to load schedule", error);
-      showAppNotice(`Saved schedule could not be loaded: ${getErrorDetail(error)} Your saved file is unchanged. Check the saved file before making further changes.`);
+      showAppNotice(
+        `Saved schedule could not be loaded: ${getErrorDetail(error)} Your saved file is unchanged. Check the saved file before making further changes.`,
+      );
     },
     onSaveError: error => {
       console.error("Unable to save UX Focus data", error);
-      showAppNotice(`Changes could not be saved: ${getErrorDetail(error)} Export your schedule before closing UXFocus. Check disk space and folder access, then retry.`);
+      showAppNotice(
+        `Changes could not be saved: ${getErrorDetail(error)} Export your schedule before closing UXFocus. Check disk space and folder access, then retry.`,
+      );
     },
   });
 
   const deliverReminder = useReminderDelivery({ onShowInAppReminder: showReminderNotice });
 
-  const wellnessReminders = useWellnessReminders({ currentSession: currentBlock, onReminder: deliverReminder });
-  useScheduleReminders({ schedule, now, onRecordTaskReminder: recordTaskReminder, onReminder: deliverReminder });
+  const wellnessReminders = useWellnessReminders({
+    currentSession: currentBlock,
+    onReminder: deliverReminder,
+  });
+  useScheduleReminders({
+    schedule,
+    now,
+    onRecordTaskReminder: recordTaskReminder,
+    onReminder: deliverReminder,
+  });
 
   const timer = useTimer({
     currentBlock,
@@ -81,7 +117,6 @@ export function AppShell() {
       />
       <div
         onPointerDown={notificationAudio.resume}
-        style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}
         className="flex h-full flex-col bg-card border border-border rounded-2xl shadow-2xl overflow-y-auto [&>*]:shrink-0"
       >
         <AppNoticeList notices={notices} onDismiss={dismissAppNotice} />
@@ -108,14 +143,23 @@ export function AppShell() {
             setShowSettings(false);
           }}
           onResetSchedule={resetSchedule}
-          scheduleExtraActions={<ImportExportSettingsButtons onExport={importExport.exportSchedule} onImport={importExport.openImportDialog} />}
+          scheduleExtraActions={
+            <ImportExportSettingsButtons
+              onExport={importExport.exportSchedule}
+              onImport={importExport.openImportDialog}
+            />
+          }
           onClose={() => setShowSettings(false)}
         />
 
         <ClockDisplay
           timeDisplay={formatClock(now, settings.timeFormat)}
           seconds={String(now.getSeconds()).padStart(2, "0")}
-          dateLabel={now.toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" })}
+          dateLabel={now.toLocaleDateString("en-US", {
+            weekday: "long",
+            month: "long",
+            day: "numeric",
+          })}
         />
 
         <CurrentScheduleBlock
@@ -160,7 +204,10 @@ export function AppShell() {
           <ReminderNotice notice={reminderNotice} onDismiss={dismissReminderNotice} />
         </SchedulePanel>
 
-        <ImportExportControls onExport={importExport.exportSchedule} onImport={importExport.openImportDialog} />
+        <ImportExportControls
+          onExport={importExport.exportSchedule}
+          onImport={importExport.openImportDialog}
+        />
 
         <p className="border-t border-border mt-1 px-4 py-3 text-center text-[9px] tracking-widest uppercase text-muted-foreground/25">
           uxFocus v2.0 &middot; Productivity without distraction

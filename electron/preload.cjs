@@ -17,5 +17,3 @@ contextBridge.exposeInMainWorld("uxFocusWindow", {
   close: () => ipcRenderer.invoke("window:close"),
   showReminder: reminder => ipcRenderer.invoke("reminder:show", reminder),
 });
-
-

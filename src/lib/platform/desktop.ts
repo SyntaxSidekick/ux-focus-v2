@@ -23,6 +23,7 @@ export const desktop = {
   minimize: () => getBridge()?.minimize?.(),
   toggleFullHeight: () => getBridge()?.toggleFullHeight?.(),
   close: () => getBridge()?.close?.(),
-  showTaskReminder: (payload: { label: string; start: string; atStart: boolean }) => getBridge()?.showReminder?.(payload),
+  showTaskReminder: (payload: { label: string; start: string; atStart: boolean }) =>
+    getBridge()?.showReminder?.(payload),
   showWellnessReminder: (event: ReminderEvent) => getBridge()?.showReminder?.(event),
 };

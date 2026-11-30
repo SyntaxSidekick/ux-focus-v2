@@ -4,7 +4,8 @@ import { spawn, spawnSync } from "node:child_process";
 import { createRequire } from "node:module";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { mkdirSync, openSync, closeSync } from "node:fs";
+import tls from "node:tls";
+import { mkdirSync, openSync, closeSync, writeFileSync } from "node:fs";
 import { ensureDocker } from "./ensure-docker.mjs";
 
 const PROJECT_NAME = "UX Focus V2";
@@ -14,6 +15,7 @@ const CONTAINER_PORT = 80;
 const MAX_ATTEMPTS = 20;
 const require = createRequire(import.meta.url);
 const PROJECT_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const BUILD_CA_PATH = path.join(PROJECT_DIR, ".cache", "docker-build-ca.pem");
 
 function canBindPort(port) {
   return new Promise(resolve => {
@@ -67,6 +69,22 @@ function isPortRaceFailure(output) {
     normalized.includes("bind for 0.0.0.0") ||
     normalized.includes("bind for [::]")
   );
+}
+
+// TLS-inspecting antivirus or proxies re-sign HTTPS with a root only the host
+// trusts. Hand the host's trusted roots to the image build so npm can verify them.
+function writeBuildCaBundle() {
+  const certificates = new Set();
+  for (const store of ["system", "extra"]) {
+    try {
+      for (const certificate of tls.getCACertificates?.(store) ?? []) certificates.add(certificate.trim());
+    } catch {
+      // Older Node versions lack this store; the image's bundled roots still apply.
+    }
+  }
+
+  mkdirSync(path.dirname(BUILD_CA_PATH), { recursive: true });
+  writeFileSync(BUILD_CA_PATH, certificates.size ? `${[...certificates].join("\n")}\n` : "");
 }
 
 function runCompose(port) {
@@ -177,6 +195,7 @@ function launchWidget(url) {
 
 async function main() {
   await ensureDocker();
+  writeBuildCaBundle();
   const runningPort = getRunningPort();
   if (runningPort) {
     const result = await runCompose(runningPort);

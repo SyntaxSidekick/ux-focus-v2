@@ -8,18 +8,10 @@ export function ClockDisplay({ timeDisplay, seconds, dateLabel }: ClockDisplayPr
   return (
     <div className="px-4 pb-3 text-center">
       <div className="flex items-end justify-center gap-1.5 leading-none">
-        <span
-          className="text-[48px] font-semibold tracking-tight text-foreground"
-          style={{ fontFamily: "'JetBrains Mono', monospace" }}
-        >
+        <span className="ux-mono text-[48px] font-semibold tracking-tight text-foreground">
           {timeDisplay}
         </span>
-        <span
-          className="text-xl text-muted-foreground mb-1.5 font-normal"
-          style={{ fontFamily: "'JetBrains Mono', monospace" }}
-        >
-          {seconds}
-        </span>
+        <span className="ux-mono text-xl text-muted-foreground mb-1.5 font-normal">{seconds}</span>
       </div>
       <p className="text-[11px] text-muted-foreground mt-1">{dateLabel}</p>
     </div>

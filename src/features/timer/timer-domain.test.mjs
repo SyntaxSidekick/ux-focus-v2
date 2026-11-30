@@ -31,6 +31,9 @@ test("domain supports canonical and alias-less time fields", () => {
 test("duration calculation preserves alias precedence and zero clamp", () => {
   assert.equal(getSessionDurationSecs(null), 0);
   assert.equal(getSessionDurationSecs({ start: "09:00", end: "10:00" }), 3600);
-  assert.equal(getSessionDurationSecs({ start: "09:00", end: "10:00", startTime: "11:00", endTime: "11:30" }), 1800);
+  assert.equal(
+    getSessionDurationSecs({ start: "09:00", end: "10:00", startTime: "11:00", endTime: "11:30" }),
+    1800,
+  );
   assert.equal(getSessionDurationSecs({ start: "23:00", end: "01:00" }), 0);
 });

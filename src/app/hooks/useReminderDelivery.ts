@@ -8,15 +8,22 @@ interface ReminderDeliveryOptions {
 }
 
 export function useReminderDelivery({ onShowInAppReminder }: ReminderDeliveryOptions) {
-  return useCallback((event: ReminderEvent) => {
-    onShowInAppReminder(event);
-    if (event.kind === "task-warning" || event.kind === "task-start") {
-      notificationAudio.playTaskChime(event.task, event.atStart);
-      void desktop.showTaskReminder({ label: event.task.label, start: event.task.start, atStart: event.atStart });
-      return;
-    }
+  return useCallback(
+    (event: ReminderEvent) => {
+      onShowInAppReminder(event);
+      if (event.kind === "task-warning" || event.kind === "task-start") {
+        notificationAudio.playTaskChime(event.task, event.atStart);
+        void desktop.showTaskReminder({
+          label: event.task.label,
+          start: event.task.start,
+          atStart: event.atStart,
+        });
+        return;
+      }
 
-    notificationAudio.playWellnessReminder();
-    void desktop.showWellnessReminder(event);
-  }, [onShowInAppReminder]);
+      notificationAudio.playWellnessReminder();
+      void desktop.showWellnessReminder(event);
+    },
+    [onShowInAppReminder],
+  );
 }

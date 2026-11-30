@@ -37,14 +37,15 @@ Electron read/write never silently falls back to a potentially stale browser cop
 ## Protection and error ownership
 
 Protection lasts for the renderer instance and is per key. Successful later reads
-do not clear it; imports cannot bypass it. The adapter throws errors, while App.tsx
-retains the exact existing notices/logging and default selection.
+do not clear it; imports cannot bypass it. The adapter throws errors, while
+`AppShell` retains the existing notices, logging, and default selection.
 
 Ordinary edits still update React state even if their save reports failure.
 Imports still save before replacing the visible schedule or reporting success.
-Schedule serialization, loading and normalization now belong to the Phase 4
-schedule repository/hook. Settings validation and persistence coordination remain
-in App.tsx. Neither feature nor application code accesses platform storage directly.
+Schedule serialization, loading and normalization belong to the schedule
+repository/hook. Settings validation and persistence coordination remain in the
+settings feature. Neither feature nor application code accesses platform storage
+directly.
 
 ## Electron and future work
 

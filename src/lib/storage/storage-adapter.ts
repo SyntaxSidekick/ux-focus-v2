@@ -17,7 +17,10 @@ export function createStorageAdapter(getEnvironment: () => StorageEnvironment = 
     unreadableKeys.add(key);
   }
 
-  function assertWritable(key: string, message = "The existing save could not be read; refusing to overwrite it.") {
+  function assertWritable(
+    key: string,
+    message = "The existing save could not be read; refusing to overwrite it.",
+  ) {
     if (unreadableKeys.has(key)) throw new Error(message);
   }
 

@@ -2,7 +2,13 @@ services:
   ux-focus:
     build:
       context: .
+      secrets:
+        - host_ca
     image: ux-focus-v2:local
     ports:
       - "${UX_FOCUS_PORT:-5173}:80"
     restart: unless-stopped
+
+secrets:
+  host_ca:
+    file: ./.cache/docker-build-ca.pem
